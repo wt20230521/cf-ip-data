@@ -33,6 +33,7 @@ PrismTun 把一个 Clash / Clash.Meta 节点筛选工具，做成了**手机端�
 | V2.4 | 配色与圆角微调（独立 `tune.css`，不改布局） |
 | V2.5 | VLESS 规范层：新增 `vless.js`，schema + 编码 + 未知参数透传；参数面板补 xhttp / httpupgrade / pbk / sid / spx / serviceName / mode |
 | V2.6 | 独立身份：包名改为 `com.prismtun.app`，启用全新签名证书，可与旧包共存 |
+| V2.7 | 模板解析回填：模板模式解析出的 UUID / 域名等自动补进表单，修掉「已填模板却弹未填 UUID / 私有域」的误报；参数页底部留白加大，最后一张卡片不再被悬浮导航遮住 |
 
 ---
 
@@ -52,7 +53,7 @@ PrismTun 把一个 Clash / Clash.Meta 节点筛选工具，做成了**手机端�
 - ✅ **首页地区卡片**：数量 < 20 的地区自动隐藏（可切「全部地区」），选完直接点「开始」即自动导入；每次导入会先撤掉上一批
 - ✅ **抗卡顿**：Clash YAML 的自动选择组只放**实测最快的前 30 个**节点，并加 `expected-status: 204` + `lazy: true`（mihomo 健康检查并发上限写死 10）
 
-### V2 系列改造（V2.0 → V2.6）
+### V2 系列改造（V2.0 → V2.7）
 
 - ✅ **界面重做**：卡片 / 按钮 / 输入框统一圆角体系，主色渐变，悬浮底部导航，亮暗两套主题；原包布局结构与 `classes.dex` 未改动，仅替换 assets
 - ✅ **内置 IP 库**：v4 5331 条（官方段内 5316 + Cloudflare 官方 15）、v6 640 条（633 + 官方 7），卡片标来源，附 `builtin-sources.md` 说明生成规则
@@ -60,6 +61,7 @@ PrismTun 把一个 Clash / Clash.Meta 节点筛选工具，做成了**手机端�
 - ✅ **VLESS 参数面板**：`type` 支持 ws / tcp / xhttp / grpc / httpupgrade / kcp（已移除 Xray 早于 2024 年废弃的 h2）；`fp` 补 android / edge；`flow` 补 `xtls-rprx-vision-udp443`；reality 可填 `pbk / sid / spx`，grpc 可填 `serviceName / mode`
 - ✅ **VLESS 规范层 `vless.js`**：解析 → 规范化 → 重建三步。认识的字段按 schema 处理，不认识的参数（`ech / headerType / xver` 等）原样透传；编码只做一次，`alpn=http/1.1` 正确输出为 `http%2F1.1`；原本规范的链接重建后逐字节不变
 - ✅ **上传前统一修正**：所有 `-px-dy.txt` 在 PUT 前走一遍规范化，两个参数模式共用一个生成器；自动剔除 ws 下的 `alpn=h3`、非 tcp 的 `flow`、`security=none` 的 TLS 字段，并把 reality 缺的 `pbk / sid` 从表单带入
+- ✅ **模板解析回填**：引擎解析模板后只把结果留在内部状态，表单里 `UUID` / `私有域` 仍是空的，导致 404 提醒误判。V2.7 在解析后按同一套 `vless.js` 把缺失字段补进表单（已有值不覆盖），并在模板解析成功时跳过该提醒
 
 ---
 
@@ -68,7 +70,7 @@ PrismTun 把一个 Clash / Clash.Meta 节点筛选工具，做成了**手机端�
 | 项 | 值 |
 |---|---|
 | 包名 | `com.prismtun.app`（V2.6 起） |
-| 版本 | versionName `2.6` |
+| 版本 | versionName `2.7` |
 | SDK | minSdk 21 / targetSdk 34 |
 | 签名方案 | v1 + v2 + v3 |
 | 证书主体 | `CN=PrismTun, OU=App, O=PrismTun, L=Wuhan, ST=Hubei, C=CN` |
